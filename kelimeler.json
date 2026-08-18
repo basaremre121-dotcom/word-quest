@@ -1,0 +1,393 @@
+{
+  "1": {
+    "name": "Level 1: Temel Yazılım / Çok Kolay",
+    "words": [
+      {
+        "en": "variable",
+        "tr": "degisken"
+      },
+      {
+        "en": "loop",
+        "tr": "dongu"
+      },
+      {
+        "en": "array",
+        "tr": "dizi"
+      },
+      {
+        "en": "string",
+        "tr": "metin"
+      },
+      {
+        "en": "memory",
+        "tr": "hafiza"
+      },
+      {
+        "en": "file",
+        "tr": "dosya"
+      },
+      {
+        "en": "error",
+        "tr": "hata"
+      },
+      {
+        "en": "value",
+        "tr": "deger"
+      }
+    ]
+  },
+  "2": {
+    "name": "Level 2: Bilgisayar Bilimleri / Kolay",
+    "words": [
+      {
+        "en": "algorithm",
+        "tr": "algoritma"
+      },
+      {
+        "en": "pointer",
+        "tr": "isaretci"
+      },
+      {
+        "en": "function",
+        "tr": "fonksiyon"
+      },
+      {
+        "en": "compiler",
+        "tr": "derleyici"
+      },
+      {
+        "en": "structure",
+        "tr": "yapi"
+      },
+      {
+        "en": "database",
+        "tr": "veri tabani"
+      },
+      {
+        "en": "network",
+        "tr": "ag"
+      },
+      {
+        "en": "server",
+        "tr": "sunucu"
+      }
+    ]
+  },
+  "3": {
+    "name": "Level 3: Veri Yapıları & Nesne Yönelim",
+    "words": [
+      {
+        "en": "recursion",
+        "tr": "ozyineleme"
+      },
+      {
+        "en": "inheritance",
+        "tr": "kalitim"
+      },
+      {
+        "en": "condition",
+        "tr": "kosul"
+      },
+      {
+        "en": "framework",
+        "tr": "iskelet"
+      },
+      {
+        "en": "security",
+        "tr": "guvenlik"
+      },
+      {
+        "en": "execute",
+        "tr": "calistirmak"
+      },
+      {
+        "en": "thread",
+        "tr": "is parcacigi"
+      },
+      {
+        "en": "statement",
+        "tr": "ifade"
+      }
+    ]
+  },
+  "4": {
+    "name": "Level 4: Günlük & Genel İngilizce - Kolay",
+    "words": [
+      {
+        "en": "achieve",
+        "tr": "basarmak"
+      },
+      {
+        "en": "benefit",
+        "tr": "fayda"
+      },
+      {
+        "en": "challenge",
+        "tr": "zorluk"
+      },
+      {
+        "en": "discover",
+        "tr": "kesfetmek"
+      },
+      {
+        "en": "effort",
+        "tr": "caba"
+      },
+      {
+        "en": "feature",
+        "tr": "ozellik"
+      },
+      {
+        "en": "improve",
+        "tr": "gelistirmek"
+      },
+      {
+        "en": "purpose",
+        "tr": "amac"
+      }
+    ]
+  },
+  "5": {
+    "name": "Level 5: Günlük & Genel İngilizce - Orta",
+    "words": [
+      {
+        "en": "accomplish",
+        "tr": "tamamlamak"
+      },
+      {
+        "en": "determine",
+        "tr": "belirlemek"
+      },
+      {
+        "en": "enhance",
+        "tr": "artirmak"
+      },
+      {
+        "en": "maintain",
+        "tr": "surdurmek"
+      },
+      {
+        "en": "efficient",
+        "tr": "verimli"
+      },
+      {
+        "en": "implement",
+        "tr": "uygulamak"
+      },
+      {
+        "en": "require",
+        "tr": "gerektirmek"
+      },
+      {
+        "en": "solution",
+        "tr": "cozum"
+      }
+    ]
+  },
+  "6": {
+    "name": "Level 6: İleri Yazılım & Sistem Kavramları",
+    "words": [
+      {
+        "en": "vulnerability",
+        "tr": "zafiyet"
+      },
+      {
+        "en": "concurrency",
+        "tr": "eszamanlilik"
+      },
+      {
+        "en": "refactoring",
+        "tr": "kodu duzenleme"
+      },
+      {
+        "en": "polymorphism",
+        "tr": "cok bicimlilik"
+      },
+      {
+        "en": "encapsulation",
+        "tr": "kapsulleme"
+      },
+      {
+        "en": "abstraction",
+        "tr": "soyutlama"
+      },
+      {
+        "en": "deployment",
+        "tr": "dagitim"
+      },
+      {
+        "en": "scalability",
+        "tr": "olceklenebilirlik"
+      }
+    ]
+  },
+  "7": {
+    "name": "Level 7: Akademik & Makale İngilizcesi - 1",
+    "words": [
+      {
+        "en": "substantial",
+        "tr": "kayda deger"
+      },
+      {
+        "en": "inevitable",
+        "tr": "kacinilmaz"
+      },
+      {
+        "en": "perspective",
+        "tr": "bakis acisi"
+      },
+      {
+        "en": "ambiguous",
+        "tr": "belirsiz"
+      },
+      {
+        "en": "consistent",
+        "tr": "tutarli"
+      },
+      {
+        "en": "significant",
+        "tr": "onemli"
+      },
+      {
+        "en": "approximate",
+        "tr": "yaklasik"
+      },
+      {
+        "en": "fundamental",
+        "tr": "temel"
+      }
+    ]
+  },
+  "8": {
+    "name": "Level 8: Akademik & Makale İngilizcesi - 2",
+    "words": [
+      {
+        "en": "unprecedented",
+        "tr": "emsalsiz"
+      },
+      {
+        "en": "meticulous",
+        "tr": "titiz"
+      },
+      {
+        "en": "simultaneously",
+        "tr": "ayni anda"
+      },
+      {
+        "en": "implementation",
+        "tr": "uygulama"
+      },
+      {
+        "en": "comprehensive",
+        "tr": "kapsamli"
+      },
+      {
+        "en": "inefficient",
+        "tr": "verimsiz"
+      },
+      {
+        "en": "predominant",
+        "tr": "baskin"
+      },
+      {
+        "en": "hypothesis",
+        "tr": "varsayim"
+      }
+    ]
+  },
+  "9": {
+    "name": "Level 9: İş & Profesyonel Yaşam İngilizcesi",
+    "words": [
+      {
+        "en": "negotiation",
+        "tr": "pazarlik"
+      },
+      {
+        "en": "collaboration",
+        "tr": "is birligi"
+      },
+      {
+        "en": "deadline",
+        "tr": "son teslim tarihi"
+      },
+      {
+        "en": "objective",
+        "tr": "hedef"
+      },
+      {
+        "en": "priority",
+        "tr": "oncelik"
+      },
+      {
+        "en": "strategy",
+        "tr": "strateji"
+      },
+      {
+        "en": "budget",
+        "tr": "butce"
+      },
+      {
+        "en": "investment",
+        "tr": "yatirim"
+      }
+    ]
+  },
+  "10": {
+    "name": "Level 10: Efsane Seviye (Boss Level)",
+    "words": [
+      {
+        "en": "ubiquitous",
+        "tr": "her yerde bulunan"
+      },
+      {
+        "en": "ephemeral",
+        "tr": "gecici"
+      },
+      {
+        "en": "resilience",
+        "tr": "dayaniklilik"
+      },
+      {
+        "en": "ambiguity",
+        "tr": "muglaklik"
+      },
+      {
+        "en": "quintessential",
+        "tr": "mukemmel ornek"
+      },
+      {
+        "en": "juxtaposition",
+        "tr": "yan yana koyma"
+      },
+      {
+        "en": "pragmatic",
+        "tr": "gercekci"
+      },
+      {
+        "en": "paradigm",
+        "tr": "model"
+      }
+    ]
+  },
+  "99": {
+    "name": "⚠️ Hatalı Kelimelerim (Tekrar Et)",
+    "words": [
+      {
+        "en": "inheritance",
+        "tr": "kalitim",
+        "streak": 2,
+        "next_seen_after": 1
+      }
+    ]
+  },
+  "0": {
+    "name": "Level 0: Benim Kelimelerim",
+    "words": [
+      {
+        "en": "apple",
+        "tr": "elma",
+        "learned": false
+      }
+    ]
+  }
+}
