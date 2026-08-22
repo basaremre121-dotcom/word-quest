@@ -2,6 +2,7 @@
 import customtkinter as ctk
 import time
 import random
+import traceback
 from datetime import datetime
 
 from config import MAX_LIVES, REGEN_TIME_SECONDS
@@ -15,6 +16,7 @@ from screens.boss_screen import BossSelectScreen, BossBattleScreen
 from screens.shop_screen import ShopScreen
 from screens.deck_screen import MyDeckScreen, AddWordScreen
 from screens.wheel_screen import WheelScreen
+from screens.quest_screen import QuestScreen
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -24,15 +26,13 @@ class AnkiGameApp(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Anki Word Quest - Modular Architecture")
+        self.title("Anki Word Quest - Daily Quest Edition")
         self.geometry("680x880")
         self.resizable(False, False)
 
-        # Veri Yükleme
         self.levels = DataManager.load_levels()
         self.users = DataManager.load_users()
 
-        # Genel Oyun Durumu
         self.current_user = None
         self.unlocked_level = 1
         self.coins = 100
@@ -40,12 +40,12 @@ class AnkiGameApp(ctk.CTk):
         self.last_regen_time = time.time()
         self.last_login_date = ""
         self.last_wheel_spin_date = ""
+        self.last_quest_date = ""
 
         self.combo_count = 0
         self.last_correct_time = 0
         self.consecutive_wrongs = 0
 
-        # Boss & Rush
         self.boss_id = "1"
         self.boss_name = ""
         self.boss_max_hp = 100
@@ -55,6 +55,7 @@ class AnkiGameApp(ctk.CTk):
         self.is_rush_mode = False
         self.rush_time_left = 60
         self.rush_score = 0
+        self.rush_word_pool = []
         self.custom_deck_mode = False
         self.current_level = "1"
         self.word_index = 0
@@ -69,24 +70,33 @@ class AnkiGameApp(ctk.CTk):
         self.start_live_timer()
 
     def show_screen(self, screen_name):
-        if self.current_screen:
-            self.current_screen.destroy()
+        try:
+            if self.current_screen:
+                self.current_screen.destroy()
 
-        screens = {
-            "LoginScreen": LoginScreen,
-            "MapScreen": MapScreen,
-            "GameScreen": GameScreen,
-            "BossSelectScreen": BossSelectScreen,
-            "BossBattleScreen": BossBattleScreen,
-            "ShopScreen": ShopScreen,
-            "MyDeckScreen": MyDeckScreen,
-            "AddWordScreen": AddWordScreen,
-            "WheelScreen": WheelScreen
-        }
+            screens = {
+                "LoginScreen": LoginScreen,
+                "MapScreen": MapScreen,
+                "GameScreen": GameScreen,
+                "BossSelectScreen": BossSelectScreen,
+                "BossBattleScreen": BossBattleScreen,
+                "ShopScreen": ShopScreen,
+                "MyDeckScreen": MyDeckScreen,
+                "AddWordScreen": AddWordScreen,
+                "WheelScreen": WheelScreen,
+                "QuestScreen": QuestScreen
+            }
 
-        if screen_name in screens:
-            self.current_screen = screens[screen_name](self.container, self)
-            self.current_screen.pack(fill="both", expand=True)
+            if screen_name in screens:
+                self.current_screen = screens[screen_name](self.container, self)
+                self.current_screen.pack(fill="both", expand=True)
+            else:
+                print(f"⚠️ Bilinmeyen ekran: {screen_name}")
+        except Exception as e:
+            print(f"❌ EKRAN YÜKLEME HATASI ({screen_name}):")
+            traceback.print_exc()
+            err_lbl = ctk.CTkLabel(self.container, text=f"⚠️ Ekran Hatası ({screen_name}):\n{str(e)}", font=("Arial", 14, "bold"), text_color="#ef4444")
+            err_lbl.pack(expand=True)
 
     def sync_data(self):
         DataManager.save_users(self.users, self.current_user, self)
@@ -125,6 +135,31 @@ class AnkiGameApp(ctk.CTk):
             self.sync_data()
             AudioEngine.play_sound("win")
 
+    def check_daily_quests(self):
+        if not self.current_user:
+            return
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        user_data = self.users.setdefault(self.current_user, {})
+
+        if user_data.get("last_quest_date") != today_str or "daily_quests" not in user_data:
+            user_data["last_quest_date"] = today_str
+            user_data["daily_quests"] = {
+                "q_correct": {"title": "Kelime Avcısı", "desc": "10 kelimeyi doğru bil", "target": 10, "current": 0, "reward": 30, "claimed": False},
+                "q_boss": {"title": "Canavar Katili", "desc": "Herhangi 1 Boss mağlup et", "target": 1, "current": 0, "reward": 60, "claimed": False},
+                "q_rush": {"title": "Hız Tutkunu", "desc": "Rush modunda 8 kelime bil", "target": 8, "current": 0, "reward": 40, "claimed": False},
+                "q_deck": {"title": "Kelime Dağarcığı", "desc": "Destene 2 yeni kelime ekle", "target": 2, "current": 0, "reward": 35, "claimed": False}
+            }
+            self.sync_data()
+
+    def track_quest(self, quest_id, amount=1):
+        if not self.current_user:
+            return
+        self.check_daily_quests()
+        quests = self.users.get(self.current_user, {}).get("daily_quests", {})
+        if quest_id in quests and not quests[quest_id].get("claimed", False):
+            quests[quest_id]["current"] = min(quests[quest_id]["target"], quests[quest_id]["current"] + amount)
+            self.sync_data()
+
     def maybe_trigger_surprise(self, parent_screen):
         if self.word_index in (2, 5) and not self.is_rush_mode and not self.custom_deck_mode:
             bonus = random.randint(15, 35)
@@ -132,24 +167,28 @@ class AnkiGameApp(ctk.CTk):
             self.sync_data()
             popup = ctk.CTkLabel(parent_screen, text=f"🎁 SÜRPRİZ KUTU! +{bonus} Coin", font=("Arial", 14, "bold"), text_color="#facc15", fg_color="#7c3aed", corner_radius=12)
             popup.place(relx=0.5, rely=0.08, anchor="n")
-            self.after(2000, popup.destroy)
+            self.after(2000, lambda: popup.destroy() if popup.winfo_exists() else None)
 
     def add_to_mistakes(self, word_obj):
+        if not word_obj:
+            return
         if "99" not in self.levels:
             self.levels["99"] = {"name": "⚠️ Hatalı Kelimelerim (Tekrar Et)", "words": []}
         mistake_list = self.levels["99"]["words"]
         for item in mistake_list:
-            if item["en"] == word_obj["en"]:
+            if item.get("en") == word_obj.get("en"):
                 item["streak"] = 0
                 return
-        mistake_list.append({"en": word_obj["en"], "tr": word_obj["tr"], "streak": 0})
+        mistake_list.append({"en": word_obj.get("en"), "tr": word_obj.get("tr"), "streak": 0})
         DataManager.save_levels(self.levels)
 
     def process_correct_mistake_streak(self, word_obj):
+        if not word_obj:
+            return
         if str(self.current_level) == "99" and "99" in self.levels:
             mistake_list = self.levels["99"]["words"]
             for item in mistake_list:
-                if item["en"] == word_obj["en"]:
+                if item.get("en") == word_obj.get("en"):
                     item["streak"] = item.get("streak", 0) + 1
                     if item["streak"] >= 3:
                         mistake_list.remove(item)

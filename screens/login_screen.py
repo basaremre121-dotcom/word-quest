@@ -1,3 +1,4 @@
+# screens/login_screen.py
 import customtkinter as ctk
 from data_manager import DataManager
 from config import MAX_LIVES
@@ -37,7 +38,7 @@ class LoginScreen(ctk.CTkFrame):
         username = self.user_entry.get().strip()
         password = self.pass_entry.get().strip()
 
-        if username in self.controller.users and self.controller.users[username]["password"] == password:
+        if username in self.controller.users and self.controller.users[username].get("password") == password:
             self.controller.current_user = username
             data = self.controller.users[username]
             self.controller.unlocked_level = data.get("unlocked_level", 1)
@@ -47,9 +48,15 @@ class LoginScreen(ctk.CTkFrame):
             self.controller.last_login_date = data.get("last_login_date", "")
             self.controller.last_wheel_spin_date = data.get("last_wheel_spin_date", "")
 
+            # Eksik alan varsa doldur
+            data.setdefault("inventory", ["a1", "t1"])
+            data.setdefault("consumables", {"p_fifty": 1, "p_freeze": 1, "p_feather": 1})
+            data.setdefault("daily_quests", {})
+
             self.controller.update_energy_system()
-            self.controller.show_screen("MapScreen")
             self.controller.check_daily_bonus()
+            self.controller.check_daily_quests()
+            self.controller.show_screen("MapScreen")
         else:
             self.auth_status.configure(text="❌ Hatalı kullanıcı adı veya şifre!", text_color="#ef4444")
 
@@ -73,8 +80,10 @@ class LoginScreen(ctk.CTkFrame):
                 "last_login_date": "",
                 "last_wheel_spin_date": "",
                 "inventory": ["a1", "t1"],
+                "consumables": {"p_fifty": 1, "p_freeze": 1, "p_feather": 1},
                 "active_avatar": "🧙‍♂️ Wizard",
-                "active_title": "Novice Learner"
+                "active_title": "Novice Learner",
+                "daily_quests": {}
             }
             DataManager.save_users(self.controller.users)
             self.auth_status.configure(text="✅ Kayıt başarılı! Giriş Yapabilirsiniz.", text_color="#4ade80")

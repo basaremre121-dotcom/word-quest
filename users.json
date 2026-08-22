@@ -2,10 +2,58 @@
   "emrebasar": {
     "password": "1234",
     "unlocked_level": 3,
-    "coins": 2453,
+    "coins": 2678,
     "lives": 3,
-    "last_regen_time": 1786449496.5522962,
-    "last_login_date": "2026-08-11",
-    "last_wheel_spin_date": "2026-08-11"
+    "last_regen_time": 1787422923.0027156,
+    "last_login_date": "2026-08-22",
+    "last_wheel_spin_date": "2026-08-11",
+    "consumables": {
+      "p_fifty": 1,
+      "p_freeze": 1,
+      "p_feather": 1
+    },
+    "inventory": [
+      "a1",
+      "t1",
+      "t4",
+      "a5"
+    ],
+    "active_title": "Language Legend",
+    "active_avatar": "🐉 Dragon Master",
+    "last_quest_date": "2026-08-22",
+    "daily_quests": {
+      "q_correct": {
+        "title": "Kelime Avcısı",
+        "desc": "10 kelimeyi doğru bil",
+        "target": 10,
+        "current": 0,
+        "reward": 30,
+        "claimed": false
+      },
+      "q_boss": {
+        "title": "Canavar Katili",
+        "desc": "Herhangi 1 Boss mağlup et",
+        "target": 1,
+        "current": 0,
+        "reward": 60,
+        "claimed": false
+      },
+      "q_rush": {
+        "title": "Hız Tutkunu",
+        "desc": "Rush modunda 8 kelime bil",
+        "target": 8,
+        "current": 0,
+        "reward": 40,
+        "claimed": false
+      },
+      "q_deck": {
+        "title": "Kelime Dağarcığı",
+        "desc": "Destene 2 yeni kelime ekle",
+        "target": 2,
+        "current": 0,
+        "reward": 35,
+        "claimed": false
+      }
+    }
   }
 }

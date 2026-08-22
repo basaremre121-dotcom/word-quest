@@ -1,4 +1,6 @@
+# screens/map_screen.py
 import customtkinter as ctk
+import random
 
 
 class MapScreen(ctk.CTkFrame):
@@ -12,7 +14,7 @@ class MapScreen(ctk.CTkFrame):
         title = user_data.get("active_title", "Novice Learner")
 
         top_frame = ctk.CTkFrame(self, fg_color="#0f172a", corner_radius=18, border_width=1, border_color="#1e293b")
-        top_frame.pack(fill="x", padx=20, pady=15)
+        top_frame.pack(fill="x", padx=20, pady=12)
 
         user_lbl = ctk.CTkLabel(top_frame, text=f"{avatar} {self.controller.current_user}\n[{title}]", font=("Arial", 13, "bold"), text_color="#38bdf8")
         user_lbl.pack(side="left", padx=15, pady=10)
@@ -25,42 +27,45 @@ class MapScreen(ctk.CTkFrame):
         coin_lbl.pack(side="right", padx=15, pady=10)
 
         nav_frame = ctk.CTkFrame(self, fg_color="transparent")
-        nav_frame.pack(pady=5)
+        nav_frame.pack(pady=4)
 
-        add_btn = ctk.CTkButton(nav_frame, text="➕ Ekle", font=("Arial", 11, "bold"), fg_color="#10b981", hover_color="#059669", width=70, height=38, corner_radius=18, command=lambda: controller.show_screen("AddWordScreen"))
+        add_btn = ctk.CTkButton(nav_frame, text="➕ Ekle", font=("Arial", 11, "bold"), fg_color="#10b981", hover_color="#059669", width=62, height=36, corner_radius=18, command=lambda: controller.show_screen("AddWordScreen"))
         add_btn.grid(row=0, column=0, padx=2)
 
-        my_deck_btn = ctk.CTkButton(nav_frame, text="📚 Destem", font=("Arial", 11, "bold"), fg_color="#0284c7", hover_color="#0369a1", width=75, height=38, corner_radius=18, command=lambda: controller.show_screen("MyDeckScreen"))
+        my_deck_btn = ctk.CTkButton(nav_frame, text="📚 Destem", font=("Arial", 11, "bold"), fg_color="#0284c7", hover_color="#0369a1", width=70, height=36, corner_radius=18, command=lambda: controller.show_screen("MyDeckScreen"))
         my_deck_btn.grid(row=0, column=1, padx=2)
 
-        rush_btn = ctk.CTkButton(nav_frame, text="⚡ Rush", font=("Arial", 11, "bold"), fg_color="#ef4444", hover_color="#dc2626", width=65, height=38, corner_radius=18, command=self.start_rush_mode)
-        rush_btn.grid(row=0, column=2, padx=2)
+        quest_btn = ctk.CTkButton(nav_frame, text="📜 Görev", font=("Arial", 11, "bold"), fg_color="#eab308", hover_color="#ca8a04", width=65, height=36, corner_radius=18, command=lambda: controller.show_screen("QuestScreen"))
+        quest_btn.grid(row=0, column=2, padx=2)
 
-        boss_btn = ctk.CTkButton(nav_frame, text="👹 Arena", font=("Arial", 11, "bold"), fg_color="#dc2626", hover_color="#b91c1c", width=75, height=38, corner_radius=18, command=lambda: controller.show_screen("BossSelectScreen"))
-        boss_btn.grid(row=0, column=3, padx=2)
+        rush_btn = ctk.CTkButton(nav_frame, text="⚡ Rush", font=("Arial", 11, "bold"), fg_color="#ef4444", hover_color="#dc2626", width=62, height=36, corner_radius=18, command=self.start_rush_mode)
+        rush_btn.grid(row=0, column=3, padx=2)
 
-        wheel_btn = ctk.CTkButton(nav_frame, text="🎡 Çark", font=("Arial", 11, "bold"), fg_color="#8b5cf6", hover_color="#7c3aed", width=65, height=38, corner_radius=18, command=lambda: controller.show_screen("WheelScreen"))
-        wheel_btn.grid(row=0, column=4, padx=2)
+        boss_btn = ctk.CTkButton(nav_frame, text="👹 Arena", font=("Arial", 11, "bold"), fg_color="#dc2626", hover_color="#b91c1c", width=65, height=36, corner_radius=18, command=lambda: controller.show_screen("BossSelectScreen"))
+        boss_btn.grid(row=0, column=4, padx=2)
 
-        shop_btn = ctk.CTkButton(nav_frame, text="🛍️ Market", font=("Arial", 11, "bold"), fg_color="#f59e0b", hover_color="#d97706", width=75, height=38, corner_radius=18, command=lambda: controller.show_screen("ShopScreen"))
-        shop_btn.grid(row=0, column=5, padx=2)
+        wheel_btn = ctk.CTkButton(nav_frame, text="🎡 Çark", font=("Arial", 11, "bold"), fg_color="#8b5cf6", hover_color="#7c3aed", width=60, height=36, corner_radius=18, command=lambda: controller.show_screen("WheelScreen"))
+        wheel_btn.grid(row=0, column=5, padx=2)
+
+        shop_btn = ctk.CTkButton(nav_frame, text="🛍️ Market", font=("Arial", 11, "bold"), fg_color="#f59e0b", hover_color="#d97706", width=65, height=36, corner_radius=18, command=lambda: controller.show_screen("ShopScreen"))
+        shop_btn.grid(row=0, column=6, padx=2)
 
         map_frame = ctk.CTkScrollableFrame(self, width=600, height=520, fg_color="#1e293b", corner_radius=20)
-        map_frame.pack(pady=10)
+        map_frame.pack(pady=8)
 
         special_keys = ["0", "99"]
         for sp_key in special_keys:
             if sp_key in self.controller.levels:
-                lvl_name = self.controller.levels[sp_key]["name"]
-                word_cnt = len(self.controller.levels[sp_key]["words"])
+                lvl_name = self.controller.levels[sp_key].get("name", "Özel Seviye")
+                word_cnt = len(self.controller.levels[sp_key].get("words", []))
                 btn_color = "#10b981" if sp_key == "0" else "#f59e0b"
 
                 bubble_btn = ctk.CTkButton(
                     map_frame, text=f"{lvl_name} ({word_cnt} Kelime)", font=("Arial", 14, "bold"),
-                    width=440, height=60, corner_radius=30, fg_color=btn_color,
+                    width=440, height=58, corner_radius=29, fg_color=btn_color,
                     command=lambda k=sp_key: self.start_level(k)
                 )
-                bubble_btn.pack(pady=8)
+                bubble_btn.pack(pady=6)
 
         for lvl_num in range(1, 11):
             lvl_key = str(lvl_num)
@@ -70,7 +75,7 @@ class MapScreen(ctk.CTkFrame):
             is_completed = lvl_num < self.controller.unlocked_level
             is_current = lvl_num == self.controller.unlocked_level
             is_unlocked = lvl_num <= self.controller.unlocked_level
-            lvl_name = self.controller.levels[lvl_key]["name"]
+            lvl_name = self.controller.levels[lvl_key].get("name", f"Level {lvl_num}")
 
             if is_completed:
                 btn_color = "#10b981"
@@ -84,12 +89,12 @@ class MapScreen(ctk.CTkFrame):
 
             bubble_btn = ctk.CTkButton(
                 map_frame, text=btn_text, font=("Arial", 15, "bold"),
-                width=440, height=65, corner_radius=30,
+                width=440, height=62, corner_radius=30,
                 fg_color=btn_color, hover_color="#059669" if is_completed else ("#0369a1" if is_unlocked else "#334155"),
                 state="normal" if is_unlocked else "disabled",
                 command=lambda k=lvl_key: self.start_level(k)
             )
-            bubble_btn.pack(pady=10)
+            bubble_btn.pack(pady=8)
 
         logout_btn = ctk.CTkButton(self, text="🚪 Çıkış Yap", font=("Arial", 12), fg_color="#64748b", hover_color="#475569", width=100, corner_radius=15, command=lambda: controller.show_screen("LoginScreen"))
         logout_btn.pack(pady=5)
@@ -107,12 +112,22 @@ class MapScreen(ctk.CTkFrame):
 
     def start_rush_mode(self):
         pool = []
-        for lvl_num in range(1, self.controller.unlocked_level + 1):
-            k = str(lvl_num)
-            if k in self.controller.levels:
-                pool.extend(self.controller.levels[k]["words"])
+        for lvl_key, lvl_val in self.controller.levels.items():
+            if str(lvl_key) != "99":
+                if isinstance(lvl_val, dict) and "words" in lvl_val:
+                    pool.extend(lvl_val["words"])
+                elif isinstance(lvl_val, list):
+                    pool.extend(lvl_val)
+
         if not pool:
-            return
+            pool = [
+                {"en": "code", "tr": "kod"},
+                {"en": "data", "tr": "veri"},
+                {"en": "file", "tr": "dosya"},
+                {"en": "screen", "tr": "ekran"},
+                {"en": "game", "tr": "oyun"}
+            ]
+
         self.controller.is_rush_mode = True
         self.controller.custom_deck_mode = False
         self.controller.rush_time_left = 60

@@ -99,9 +99,7 @@ class AddWordScreen(ctk.CTkFrame):
         self.tab_bulk = self.tabview.add("📋 Toplu Ekle (Çoklu)")
         self.tab_single = self.tabview.add("✏️ Tek Tek Ekle")
 
-        # ==========================================
-        # 1. TOPLU EKLEME SEKMESİ
-        # ==========================================
+        # Toplu Ekleme
         info_bulk = ctk.CTkLabel(
             self.tab_bulk,
             text="Her satıra bir kelime gelecek şekilde yapıştırın:\nFormat: İngilizce - Türkçe (veya ':' / ',' / '=')",
@@ -130,9 +128,7 @@ class AddWordScreen(ctk.CTkFrame):
         )
         bulk_save_btn.pack(pady=10)
 
-        # ==========================================
-        # 2. TEK TEK EKLEME SEKMESİ
-        # ==========================================
+        # Tek Tek Ekleme
         self.en_entry = ctk.CTkEntry(self.tab_single, width=340, height=45, placeholder_text="İngilizce Kelime (Örn: Apple)", font=("Arial", 15), justify="center", corner_radius=20)
         self.en_entry.pack(pady=(40, 15))
         self.en_entry.bind("<Return>", lambda event: self.tr_entry.focus())
@@ -186,6 +182,7 @@ class AddWordScreen(ctk.CTkFrame):
 
         if added_count > 0:
             DataManager.save_levels(self.controller.levels)
+            self.controller.track_quest("q_deck", added_count)
             AudioEngine.play_sound("win")
             self.bulk_status.configure(text=f"✅ Başarılı! Toplam {added_count} yeni kelime destene eklendi.", text_color="#4ade80")
             self.bulk_textbox.delete("1.0", "end")
@@ -205,6 +202,7 @@ class AddWordScreen(ctk.CTkFrame):
 
         self.controller.levels["0"]["words"].append({"en": en_w, "tr": tr_w, "learned": False})
         DataManager.save_levels(self.controller.levels)
+        self.controller.track_quest("q_deck", 1)
 
         self.en_entry.delete(0, 'end')
         self.tr_entry.delete(0, 'end')

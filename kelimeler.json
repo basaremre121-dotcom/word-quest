@@ -377,6 +377,16 @@
         "tr": "kalitim",
         "streak": 2,
         "next_seen_after": 1
+      },
+      {
+        "en": "flesh",
+        "tr": "et",
+        "streak": 0
+      },
+      {
+        "en": "neat",
+        "tr": "düzenli",
+        "streak": 0
       }
     ]
   },
@@ -386,6 +396,131 @@
       {
         "en": "apple",
         "tr": "elma",
+        "learned": false
+      },
+      {
+        "en": "sergeant",
+        "tr": "çavuş",
+        "learned": false
+      },
+      {
+        "en": "exceed",
+        "tr": "aşmak",
+        "learned": false
+      },
+      {
+        "en": "bloodless",
+        "tr": "kansız",
+        "learned": false
+      },
+      {
+        "en": "ritual",
+        "tr": "ayin",
+        "learned": false
+      },
+      {
+        "en": "mate",
+        "tr": "eş",
+        "learned": false
+      },
+      {
+        "en": "trabajo",
+        "tr": "iş",
+        "learned": false
+      },
+      {
+        "en": "porter",
+        "tr": "hamal",
+        "learned": false
+      },
+      {
+        "en": "motel",
+        "tr": "motel",
+        "learned": false
+      },
+      {
+        "en": "witness",
+        "tr": "tanık",
+        "learned": false
+      },
+      {
+        "en": "interrupt",
+        "tr": "kesmek",
+        "learned": false
+      },
+      {
+        "en": "ruler",
+        "tr": "cetvel",
+        "learned": false
+      },
+      {
+        "en": "flesh",
+        "tr": "et",
+        "learned": false
+      },
+      {
+        "en": "neat",
+        "tr": "düzenli",
+        "learned": false
+      },
+      {
+        "en": "either",
+        "tr": "ya",
+        "learned": false
+      },
+      {
+        "en": "print",
+        "tr": "basmak",
+        "learned": false
+      },
+      {
+        "en": "get",
+        "tr": "almak",
+        "learned": false
+      },
+      {
+        "en": "rid",
+        "tr": "kurtulmak",
+        "learned": false
+      },
+      {
+        "en": "awful",
+        "tr": "berbat",
+        "learned": false
+      },
+      {
+        "en": "messy",
+        "tr": "dağınık",
+        "learned": false
+      },
+      {
+        "en": "sticky",
+        "tr": "yapışkan",
+        "learned": false
+      },
+      {
+        "en": "spatter",
+        "tr": "sıçratmak",
+        "learned": false
+      },
+      {
+        "en": "tight",
+        "tr": "sıkı",
+        "learned": false
+      },
+      {
+        "en": "case",
+        "tr": "durum",
+        "learned": false
+      },
+      {
+        "en": "meantime",
+        "tr": "bu arada",
+        "learned": false
+      },
+      {
+        "en": "bounce",
+        "tr": "zıplamak",
         "learned": false
       }
     ]

@@ -1,247 +1,276 @@
+# screens/game_screen.py
 import customtkinter as ctk
 import random
 import time
 from audio_engine import AudioEngine
 from game_logic import GameLogic
-from config import MAX_LIVES
+from data_manager import DataManager
 
 
 class GameScreen(ctk.CTkFrame):
     def __init__(self, parent, controller):
         super().__init__(parent, fg_color="transparent")
         self.controller = controller
+
+        self.current_word = None
+        self.options = []
         self.option_buttons = []
+        self.timer_running = False
 
-        user_data = self.controller.users.get(self.controller.current_user, {})
-        self.consumables = user_data.setdefault("consumables", {"p_fifty": 1, "p_freeze": 1, "p_feather": 1})
+        top_bar = ctk.CTkFrame(self, fg_color="#0f172a", corner_radius=15)
+        top_bar.pack(fill="x", padx=20, pady=12)
 
-        if self.controller.is_rush_mode:
-            self.current_word = random.choice(self.controller.rush_word_pool)
-            self.golden_active = False
-        else:
-            words = self.controller.levels.get(str(self.controller.current_level), {}).get("words", [])
-            if not words:
-                self.controller.show_screen("MapScreen")
-                return
-            self.current_word = words[self.controller.word_index]
-            self.golden_active = GameLogic.is_golden_word()
-
-        AudioEngine.speak(self.current_word["en"])
-
-        top_frame = ctk.CTkFrame(self, fg_color="#0f172a", corner_radius=15)
-        top_frame.pack(fill="x", padx=20, pady=10)
-
-        back_cmd = (lambda: controller.show_screen("MyDeckScreen")) if self.controller.custom_deck_mode else (lambda: controller.show_screen("MapScreen"))
-        back_btn = ctk.CTkButton(top_frame, text="🔙 Menü", width=60, corner_radius=15, command=back_cmd)
+        back_btn = ctk.CTkButton(top_bar, text="🔙 Harita", font=("Arial", 14, "bold"), fg_color="#0284c7", hover_color="#0369a1", width=90, height=36, corner_radius=18, command=self.exit_game)
         back_btn.pack(side="left", padx=10, pady=8)
 
-        if self.controller.is_rush_mode:
-            self.rush_timer_lbl = ctk.CTkLabel(top_frame, text=f"⏱️ {self.controller.rush_time_left}s", font=("Arial", 16, "bold"), text_color="#ef4444")
-            self.rush_timer_lbl.pack(side="left", padx=15)
-            self.update_rush_timer()
-        else:
-            self.lives_label = ctk.CTkLabel(top_frame, text=f"{'❤️ ' * self.controller.lives}", font=("Arial", 16))
-            self.lives_label.pack(side="left", padx=10)
+        self.lives_lbl = ctk.CTkLabel(top_bar, text=f"{'❤️ ' * self.controller.lives}", font=("Arial", 14, "bold"), text_color="#ef4444")
+        self.lives_lbl.pack(side="left", padx=10)
 
-        self.combo_lbl = ctk.CTkLabel(top_frame, text=f"🔥 Combo: x{self.controller.combo_count}", font=("Arial", 15, "bold"), text_color="#f97316")
-        self.combo_lbl.pack(side="left", padx=15)
+        self.combo_lbl = ctk.CTkLabel(top_bar, text="", font=("Arial", 14, "bold"), text_color="#f59e0b")
+        self.combo_lbl.pack(side="left", padx=10)
 
-        self.coin_label = ctk.CTkLabel(top_frame, text=f"🪙 {self.controller.coins}", font=("Arial", 16, "bold"), text_color="#facc15")
-        self.coin_label.pack(side="right", padx=15)
-
-        # Kelime Kartı
-        card_color = "#854d0e" if self.golden_active else "#1e293b"
-        card_border = "#facc15" if self.golden_active else "#38bdf8"
-
-        card_frame = ctk.CTkFrame(self, width=540, height=190, corner_radius=22, fg_color=card_color, border_width=2, border_color=card_border)
-        card_frame.pack(pady=6)
-        card_frame.pack_propagate(False)
-
-        if self.golden_active:
-            golden_lbl = ctk.CTkLabel(card_frame, text="✨ ALTIN KELİME! x3 COIN", font=("Arial", 12, "bold"), text_color="#fef08a")
-            golden_lbl.place(relx=0.5, rely=0.12, anchor="center")
-
-        card_label = ctk.CTkLabel(card_frame, text=self.current_word["en"].capitalize(), font=("Arial", 36, "bold"), text_color="#38bdf8")
-        card_label.place(relx=0.5, rely=0.40, anchor="center")
-
-        if GameLogic.get_dynamic_hint_level(self.controller.consecutive_wrongs) == 1:
-            first_letter = self.current_word["tr"][0].upper()
-            hint_lbl = ctk.CTkLabel(card_frame, text=f"💡 İpucu: '{first_letter}...' ile başlıyor", font=("Arial", 12, "bold"), text_color="#4ade80")
-            hint_lbl.place(relx=0.5, rely=0.64, anchor="center")
-
-        listen_btn = ctk.CTkButton(card_frame, text="🔊 Dinle", width=80, height=28, font=("Arial", 12, "bold"), fg_color="#334155", hover_color="#475569", corner_radius=14, command=lambda: AudioEngine.speak(self.current_word["en"]))
-        listen_btn.place(relx=0.5, rely=0.84, anchor="center")
-
-        # Şıklar
-        options_frame = ctk.CTkFrame(self, fg_color="transparent")
-        options_frame.pack(pady=6)
-
-        self.correct_tr = self.current_word["tr"]
-        distractors = GameLogic.get_smart_distractors(self.controller.levels, self.current_word, str(self.controller.current_level), count=3)
-        options = distractors + [self.correct_tr]
-        random.shuffle(options)
-
-        for i, opt in enumerate(options):
-            r, c = i // 2, i % 2
-            btn = ctk.CTkButton(options_frame, text=opt.capitalize(), font=("Arial", 15, "bold"), width=240, height=45, corner_radius=16, fg_color="#334155", hover_color="#0284c7", command=lambda choice=opt: self.check_answer(choice))
-            btn.grid(row=r, column=c, padx=8, pady=5)
-            self.option_buttons.append((opt, btn))
-
-        # Joker / İksir Hızlı Erişim Barı
-        items_frame = ctk.CTkFrame(self, fg_color="transparent")
-        items_frame.pack(pady=4)
-
-        fifty_cnt = self.consumables.get("p_fifty", 0)
-        self.btn_fifty = ctk.CTkButton(items_frame, text=f"📜 50/50 ({fifty_cnt})", font=("Arial", 12, "bold"), fg_color="#8b5cf6", hover_color="#7c3aed", width=110, height=32, corner_radius=16, command=self.use_fifty_fifty)
-        self.btn_fifty.grid(row=0, column=0, padx=4)
+        self.coin_lbl = ctk.CTkLabel(top_bar, text=f"🪙 {self.controller.coins}", font=("Arial", 14, "bold"), text_color="#facc15")
+        self.coin_lbl.pack(side="right", padx=15, pady=8)
 
         if self.controller.is_rush_mode:
-            freeze_cnt = self.consumables.get("p_freeze", 0)
-            self.btn_freeze = ctk.CTkButton(items_frame, text=f"❄️ +15s ({freeze_cnt})", font=("Arial", 12, "bold"), fg_color="#0284c7", hover_color="#0369a1", width=110, height=32, corner_radius=16, command=self.use_time_freeze)
-            self.btn_freeze.grid(row=0, column=1, padx=4)
+            self.rush_lbl = ctk.CTkLabel(self, text=f"⏱️ {self.controller.rush_time_left}s  |  Skor: {self.controller.rush_score}", font=("Arial", 18, "bold"), text_color="#f87171")
+            self.rush_lbl.pack(pady=4)
+
+        self.prog_bar = ctk.CTkProgressBar(self, width=540, height=12, progress_color="#10b981")
+        self.prog_bar.pack(pady=6)
+
+        self.card = ctk.CTkFrame(self, width=540, height=110, fg_color="#1e293b", corner_radius=18)
+        self.card.pack(pady=12)
+        self.card.pack_propagate(False)
+
+        self.word_lbl = ctk.CTkLabel(self.card, text="", font=("Arial", 28, "bold"), text_color="#38bdf8")
+        self.word_lbl.pack(expand=True)
+
+        tool_bar = ctk.CTkFrame(self, fg_color="transparent")
+        tool_bar.pack(pady=4)
+
+        self.tts_btn = ctk.CTkButton(tool_bar, text="🔊 Dinle", font=("Arial", 12, "bold"), fg_color="#3b82f6", hover_color="#2563eb", width=95, height=34, corner_radius=17, command=self.speak_current)
+        self.tts_btn.grid(row=0, column=0, padx=6)
+
+        self.voice_btn = ctk.CTkButton(tool_bar, text="🎙️ Konuş", font=("Arial", 12, "bold"), fg_color="#8b5cf6", hover_color="#7c3aed", width=95, height=34, corner_radius=17, command=self.voice_answer)
+        self.voice_btn.grid(row=0, column=1, padx=6)
+
+        user_data = self.controller.users.get(self.controller.current_user, {}) if self.controller.current_user else {}
+        consumables = user_data.setdefault("consumables", {"p_fifty": 1, "p_freeze": 1, "p_feather": 1})
+
+        p_50_count = consumables.get("p_fifty", 0)
+        self.btn_5050 = ctk.CTkButton(tool_bar, text=f"📜 50/50 ({p_50_count})", font=("Arial", 12, "bold"), fg_color="#d97706" if p_50_count > 0 else "#475569", width=105, height=34, corner_radius=17, command=self.use_5050)
+        self.btn_5050.grid(row=0, column=2, padx=6)
+
+        if self.controller.is_rush_mode:
+            p_time_count = consumables.get("p_freeze", 0)
+            self.btn_time = ctk.CTkButton(tool_bar, text=f"❄️ +15s ({p_time_count})", font=("Arial", 12, "bold"), fg_color="#0284c7" if p_time_count > 0 else "#475569", width=100, height=34, corner_radius=17, command=self.use_time_potion)
+            self.btn_time.grid(row=0, column=3, padx=6)
+
+        self.opts_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.opts_frame.pack(pady=10)
+
+        for i in range(4):
+            r, c = divmod(i, 2)
+            btn = ctk.CTkButton(
+                self.opts_frame, text="", font=("Arial", 15, "bold"),
+                width=260, height=54, corner_radius=16,
+                fg_color="#334155", hover_color="#475569",
+                command=lambda idx=i: self.check_answer(idx)
+            )
+            btn.grid(row=r, column=c, padx=8, pady=8)
+            self.option_buttons.append(btn)
+
+        self.status_lbl = ctk.CTkLabel(self, text="", font=("Arial", 14, "bold"))
+        self.status_lbl.pack(pady=6)
+
+        self.load_question()
+
+        if self.controller.is_rush_mode:
+            self.timer_running = True
+            self.after(1000, self.run_rush_timer)
+
+    def exit_game(self):
+        self.timer_running = False
+        self.controller.is_rush_mode = False
+        self.controller.show_screen("MapScreen")
+
+    def run_rush_timer(self):
+        if not self.timer_running or not self.winfo_exists():
+            return
+        if self.controller.rush_time_left > 0:
+            self.controller.rush_time_left -= 1
+            if hasattr(self, 'rush_lbl') and self.rush_lbl.winfo_exists():
+                self.rush_lbl.configure(text=f"⏱️ {self.controller.rush_time_left}s  |  Skor: {self.controller.rush_score}")
+            self.after(1000, self.run_rush_timer)
         else:
-            feather_cnt = self.consumables.get("p_feather", 0)
-            self.btn_feather = ctk.CTkButton(items_frame, text=f"🪶 +1 Can ({feather_cnt})", font=("Arial", 12, "bold"), fg_color="#ef4444", hover_color="#dc2626", width=110, height=32, corner_radius=16, command=self.use_feather)
-            self.btn_feather.grid(row=0, column=1, padx=4)
+            self.timer_running = False
+            if hasattr(self, 'status_lbl') and self.status_lbl.winfo_exists():
+                self.status_lbl.configure(text=f"⏰ SÜRE DOLDU! Toplam Skor: {self.controller.rush_score}", text_color="#f87171")
+            for b in self.option_buttons:
+                b.configure(state="disabled")
+            self.after(2000, lambda: self.controller.show_screen("MapScreen"))
 
-        # Yazma ve Mikrofon Girişi
-        input_frame = ctk.CTkFrame(self, fg_color="transparent")
-        input_frame.pack(pady=4)
+    def speak_current(self):
+        if self.current_word and "en" in self.current_word:
+            AudioEngine.speak(self.current_word["en"])
 
-        self.entry = ctk.CTkEntry(input_frame, width=280, height=42, placeholder_text="Veya buraya yazıp Enter'la...", font=("Arial", 15), justify="center", corner_radius=20)
-        self.entry.grid(row=0, column=0, padx=5)
-        self.entry.bind("<Return>", lambda event: self.check_answer(self.entry.get()))
+    def voice_answer(self):
+        self.status_lbl.configure(text="🎙️ Dinleniyor... Türkçe karşılığını söyleyin.", text_color="#38bdf8")
 
-        mic_btn = ctk.CTkButton(input_frame, text="🎙️", width=42, height=42, font=("Arial", 16), fg_color="#ec4899", hover_color="#db2777", corner_radius=21, command=self.listen_voice)
-        mic_btn.grid(row=0, column=1, padx=5)
-        self.entry.focus()
+        def _on_success(txt):
+            txt = txt.strip().lower()
+            self.status_lbl.configure(text=f"🎙️ Algılanan: '{txt}'", text_color="#facc15")
+            matched = False
+            for idx, btn in enumerate(self.option_buttons):
+                if btn.cget("text").strip().lower() == txt:
+                    matched = True
+                    self.check_answer(idx)
+                    break
+            if not matched:
+                self.status_lbl.configure(text=f"❌ '{txt}' seçeneklerde bulunamadı!", text_color="#ef4444")
 
-        self.status_label = ctk.CTkLabel(self, text="", font=("Arial", 14, "bold"))
-        self.status_label.pack(pady=2)
+        def _on_err(err_msg):
+            self.status_lbl.configure(text=err_msg, text_color="#ef4444")
 
-    def use_fifty_fifty(self):
-        if self.consumables.get("p_fifty", 0) > 0:
-            wrong_buttons = [b for opt, b in self.option_buttons if opt != self.correct_tr and b.cget("state") != "disabled"]
-            if len(wrong_buttons) >= 2:
-                to_disable = random.sample(wrong_buttons, 2)
-                for b in to_disable:
-                    b.configure(state="disabled", fg_color="#1e293b", text="❌")
+        AudioEngine.record_and_recognize(_on_success, _on_err)
 
-                self.consumables["p_fifty"] -= 1
-                self.btn_fifty.configure(text=f"📜 50/50 ({self.consumables['p_fifty']})")
-                self.controller.sync_data()
-                AudioEngine.play_sound("slash")
+    def use_5050(self):
+        user_data = self.controller.users.get(self.controller.current_user, {})
+        consumables = user_data.setdefault("consumables", {"p_fifty": 1, "p_freeze": 1, "p_feather": 1})
+        if consumables.get("p_fifty", 0) <= 0:
+            self.status_lbl.configure(text="⚠️ Envanterde 50/50 Parşömeni yok!", text_color="#facc15")
+            return
+
+        consumables["p_fifty"] -= 1
+        self.controller.sync_data()
+        self.btn_5050.configure(text=f"📜 50/50 ({consumables['p_fifty']})")
+
+        wrong_indices = [i for i, b in enumerate(self.option_buttons) if b.cget("text").lower() != self.current_word["tr"].lower()]
+        to_hide = random.sample(wrong_indices, min(2, len(wrong_indices)))
+        for i in to_hide:
+            self.option_buttons[i].configure(text="", state="disabled", fg_color="#1e293b")
+
+    def use_time_potion(self):
+        user_data = self.controller.users.get(self.controller.current_user, {})
+        consumables = user_data.setdefault("consumables", {"p_fifty": 1, "p_freeze": 1, "p_feather": 1})
+        if consumables.get("p_freeze", 0) <= 0:
+            self.status_lbl.configure(text="⚠️ Envanterde Zaman İksiri yok!", text_color="#facc15")
+            return
+
+        consumables["p_freeze"] -= 1
+        self.controller.rush_time_left += 15
+        self.controller.sync_data()
+        self.btn_time.configure(text=f"❄️ +15s ({consumables['p_freeze']})")
+        self.status_lbl.configure(text="❄️ +15 Saniye Eklendi!", text_color="#38bdf8")
+
+    def load_question(self):
+        if self.controller.is_rush_mode:
+            pool = getattr(self.controller, "rush_word_pool", [])
+            if not pool:
+                pool = [{"en": "system", "tr": "sistem"}, {"en": "game", "tr": "oyun"}]
+            self.current_word = random.choice(pool)
+            wrongs = [w["tr"] for w in pool if isinstance(w, dict) and "tr" in w and w["tr"] != self.current_word.get("tr")]
+            self.options = GameLogic.generate_options(self.current_word.get("tr", "cevap"), wrongs)
+            self.prog_bar.set(1.0)
         else:
-            self.status_label.configure(text="⚠️ 50/50 Parşömenin kalmadı! Marketten alabilirsin.", text_color="#facc15")
+            lvl_data = self.controller.levels.get(str(self.controller.current_level), {"words": []})
+            words = lvl_data.get("words", [])
+            if not words or self.controller.word_index >= len(words):
+                self.level_completed()
+                return
 
-    def use_feather(self):
-        if self.consumables.get("p_feather", 0) > 0:
-            if self.controller.lives < MAX_LIVES:
-                self.controller.lives += 1
-                self.consumables["p_feather"] -= 1
-                self.lives_label.configure(text=f"{'❤️ ' * self.controller.lives}")
-                self.btn_feather.configure(text=f"🪶 +1 Can ({self.consumables['p_feather']})")
-                self.controller.sync_data()
-                AudioEngine.play_sound("win")
-            else:
-                self.status_label.configure(text="❤️ Canın zaten maksimumda!", text_color="#facc15")
-        else:
-            self.status_label.configure(text="⚠️ Anka Tüyün kalmadı!", text_color="#facc15")
+            self.current_word = words[self.controller.word_index]
+            wrongs = [w["tr"] for w in words if isinstance(w, dict) and "tr" in w and w["tr"] != self.current_word.get("tr")]
+            self.options = GameLogic.generate_options(self.current_word.get("tr", "cevap"), wrongs)
+            self.prog_bar.set((self.controller.word_index + 1) / len(words))
 
-    def use_time_freeze(self):
-        if self.consumables.get("p_freeze", 0) > 0:
-            self.controller.rush_time_left += 15
-            self.consumables["p_freeze"] -= 1
-            if hasattr(self, "rush_timer_lbl"):
-                self.rush_timer_lbl.configure(text=f"⏱️ {self.controller.rush_time_left}s")
-            self.btn_freeze.configure(text=f"❄️ +15s ({self.consumables['p_freeze']})")
-            self.controller.sync_data()
-            AudioEngine.play_sound("win")
-        else:
-            self.status_label.configure(text="⚠️ Zaman İksirin kalmadı!", text_color="#facc15")
+        self.word_lbl.configure(text=self.current_word.get("en", "").capitalize())
+        for i, btn in enumerate(self.option_buttons):
+            btn.configure(text=self.options[i].capitalize(), fg_color="#334155", state="normal")
 
-    def listen_voice(self):
-        self.status_label.configure(text="🎙️ Dinleniyor...", text_color="#ec4899")
-        self.update()
+        self.status_lbl.configure(text="")
+        self.tts_btn.configure(state="normal")
+        self.voice_btn.configure(state="normal")
 
-        def on_success(recognized_text):
-            self.after(0, lambda: self.check_answer(recognized_text))
+    def check_answer(self, idx):
+        for b in self.option_buttons:
+            b.configure(state="disabled")
 
-        def on_error(err_msg):
-            self.after(0, lambda: self.status_label.configure(text=err_msg, text_color="#ef4444"))
+        selected = self.options[idx].strip().lower()
+        correct = self.current_word.get("tr", "").strip().lower()
 
-        AudioEngine.record_and_recognize(on_success, on_error)
+        if selected == correct:
+            self.option_buttons[idx].configure(fg_color="#10b981")
+            self.controller.combo_count += 1
+            AudioEngine.play_sound("combo" if self.controller.combo_count >= 3 else "correct")
 
-    def check_answer(self, user_input):
-        is_correct = GameLogic.clean_str(user_input) == GameLogic.clean_str(self.current_word["tr"])
-
-        if is_correct:
-            self.controller.consecutive_wrongs = 0
-            now = time.time()
-            if now - self.controller.last_correct_time < 5.0:
-                self.controller.combo_count += 1
-                AudioEngine.play_sound("combo")
-            else:
-                self.controller.combo_count = 1
-                AudioEngine.play_sound("correct")
-
-            self.controller.last_correct_time = now
-            earned = 15 + (self.controller.combo_count * 5)
-            if self.golden_active:
-                earned *= 3
-
-            self.controller.coins += earned
+            self.controller.track_quest("q_correct", 1)
             if self.controller.is_rush_mode:
-                self.controller.rush_score += 1
-
-            self.controller.process_correct_mistake_streak(self.current_word)
-            self.controller.sync_data()
-
-            self.status_label.configure(text=f"✅ DOĞRU! (+{earned} C) 🔥x{self.controller.combo_count}", text_color="#4ade80")
-
-            if self.controller.is_rush_mode:
-                self.after(250, lambda: self.controller.show_screen("GameScreen"))
+                self.controller.track_quest("q_rush", 1)
+                self.controller.rush_score += 10 * self.controller.combo_count
+                if hasattr(self, 'rush_lbl') and self.rush_lbl.winfo_exists():
+                    self.rush_lbl.configure(text=f"⏱️ {self.controller.rush_time_left}s  |  Skor: {self.controller.rush_score}")
             else:
+                self.controller.process_correct_mistake_streak(self.current_word)
                 self.controller.maybe_trigger_surprise(self)
-                self.controller.word_index += 1
-                words = self.controller.levels.get(str(self.controller.current_level), {}).get("words", [])
 
-                if self.controller.word_index >= len(words):
-                    if str(self.controller.current_level).isdigit() and int(self.controller.current_level) == self.controller.unlocked_level:
-                        self.controller.unlocked_level += 1
-                    self.controller.sync_data()
-                    self.after(500, lambda: self.controller.show_screen("MapScreen"))
-                else:
-                    self.after(300, lambda: self.controller.show_screen("GameScreen"))
+            self.combo_lbl.configure(text=f"🔥 x{self.controller.combo_count}" if self.controller.combo_count > 1 else "")
+            self.after(900, self.next_step)
         else:
+            self.option_buttons[idx].configure(fg_color="#ef4444")
+            for b in self.option_buttons:
+                if b.cget("text").strip().lower() == correct:
+                    b.configure(fg_color="#10b981")
+
             self.controller.combo_count = 0
-            self.controller.consecutive_wrongs += 1
+            self.combo_lbl.configure(text="")
+            AudioEngine.play_sound("wrong")
 
             if not self.controller.is_rush_mode:
-                self.controller.lives -= 1
-                self.controller.coins = max(0, self.controller.coins - 5)
                 self.controller.add_to_mistakes(self.current_word)
-                if self.controller.lives == MAX_LIVES - 1:
-                    self.controller.last_regen_time = time.time()
+                self.handle_life_lost()
 
+            self.after(1400, self.next_step)
+
+    def handle_life_lost(self):
+        user_data = self.controller.users.get(self.controller.current_user, {})
+        consumables = user_data.setdefault("consumables", {"p_fifty": 1, "p_freeze": 1, "p_feather": 1})
+
+        if consumables.get("p_feather", 0) > 0 and self.controller.lives == 1:
+            consumables["p_feather"] -= 1
             self.controller.sync_data()
+            self.status_lbl.configure(text="🪶 Anka Tüyü Canını Kurtardı!", text_color="#f59e0b")
+            return
 
-            if not self.controller.is_rush_mode and self.controller.lives <= 0:
-                self.status_label.configure(text="💀 CANIN BİTTİ!", text_color="#ef4444")
-                self.after(1500, lambda: self.controller.show_screen("MapScreen"))
-            else:
-                self.status_label.configure(text="❌ YANLIŞ!", text_color="#f87171")
-                self.after(600, lambda: self.controller.show_screen("GameScreen"))
+        self.controller.lives = max(0, self.controller.lives - 1)
+        self.controller.last_regen_time = time.time()
+        self.controller.sync_data()
+        self.lives_lbl.configure(text=f"{'❤️ ' * self.controller.lives}")
 
-    def update_rush_timer(self):
-        if getattr(self.controller, "is_rush_mode", False) and hasattr(self, "rush_timer_lbl") and self.winfo_exists():
-            if self.controller.rush_time_left > 0:
-                self.controller.rush_time_left -= 1
-                self.rush_timer_lbl.configure(text=f"⏱️ {self.controller.rush_time_left}s")
-                self.after(1000, self.update_rush_timer)
-            else:
-                AudioEngine.play_sound("win")
-                earned_coins = self.controller.rush_score * 10
-                self.controller.coins += earned_coins
-                self.controller.sync_data()
-                self.controller.show_screen("MapScreen")
+        if self.controller.lives <= 0:
+            self.status_lbl.configure(text="💀 Canların bitti! Haritaya dönüyorsun.", text_color="#ef4444")
+            self.after(1500, lambda: self.controller.show_screen("MapScreen"))
+
+    def next_step(self):
+        if self.controller.lives <= 0 and not self.controller.is_rush_mode:
+            return
+        if not self.controller.is_rush_mode:
+            self.controller.word_index += 1
+        self.load_question()
+
+    def level_completed(self):
+        AudioEngine.play_sound("win")
+        lvl_num = int(self.controller.current_level) if self.controller.current_level.isdigit() else 0
+
+        if lvl_num == self.controller.unlocked_level and lvl_num < 10:
+            self.controller.unlocked_level += 1
+            self.controller.coins += 40
+            self.controller.sync_data()
+            self.status_lbl.configure(text="🎉 SEVİYE TAMAMLANDI! Yeni Seviye Açıldı! (+40 Coin)", text_color="#facc15")
+        else:
+            self.controller.coins += 20
+            self.controller.sync_data()
+            self.status_lbl.configure(text="🎉 TEBRİKLER! (+20 Coin)", text_color="#facc15")
+
+        self.after(2000, lambda: self.controller.show_screen("MapScreen"))
