@@ -17,6 +17,7 @@ from screens.shop_screen import ShopScreen
 from screens.deck_screen import MyDeckScreen, AddWordScreen
 from screens.wheel_screen import WheelScreen
 from screens.quest_screen import QuestScreen
+from screens.achievement_screen import AchievementScreen
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -26,7 +27,7 @@ class AnkiGameApp(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Anki Word Quest - Daily Quest Edition")
+        self.title("Anki Word Quest - RPG Edition")
         self.geometry("680x880")
         self.resizable(False, False)
 
@@ -84,7 +85,8 @@ class AnkiGameApp(ctk.CTk):
                 "MyDeckScreen": MyDeckScreen,
                 "AddWordScreen": AddWordScreen,
                 "WheelScreen": WheelScreen,
-                "QuestScreen": QuestScreen
+                "QuestScreen": QuestScreen,
+                "AchievementScreen": AchievementScreen
             }
 
             if screen_name in screens:
@@ -151,6 +153,20 @@ class AnkiGameApp(ctk.CTk):
             }
             self.sync_data()
 
+    def init_achievements(self):
+        if not self.current_user:
+            return
+        user_data = self.users.setdefault(self.current_user, {})
+        if "achievements" not in user_data:
+            user_data["achievements"] = {
+                "ach_combo": {"title": "Combo Ustası", "desc": "Tek seferde x5 combo serisi yakala", "target": 5, "current": 0, "reward": 50, "icon": "🔥", "claimed": False},
+                "ach_boss": {"title": "Zindan Fatihi", "desc": "Toplam 3 Boss mağlup et", "target": 3, "current": 0, "reward": 100, "icon": "⚔️", "claimed": False},
+                "ach_deck": {"title": "Sözlük Kurdu", "desc": "Kendi destene toplam 10 kelime ekle", "target": 10, "current": 0, "reward": 75, "icon": "📚", "claimed": False},
+                "ach_rush": {"title": "Hız Canavarı", "desc": "Rush modunda 100+ skora ulaş", "target": 100, "current": 0, "reward": 80, "icon": "⚡", "claimed": False},
+                "ach_rich": {"title": "Hazine Avcısı", "desc": "Cüzdanında 500 Coin biriktir", "target": 500, "current": 0, "reward": 100, "icon": "🪙", "claimed": False}
+            }
+            self.sync_data()
+
     def track_quest(self, quest_id, amount=1):
         if not self.current_user:
             return
@@ -158,6 +174,18 @@ class AnkiGameApp(ctk.CTk):
         quests = self.users.get(self.current_user, {}).get("daily_quests", {})
         if quest_id in quests and not quests[quest_id].get("claimed", False):
             quests[quest_id]["current"] = min(quests[quest_id]["target"], quests[quest_id]["current"] + amount)
+            self.sync_data()
+
+    def track_achievement(self, ach_id, value, mode="add"):
+        if not self.current_user:
+            return
+        self.init_achievements()
+        achs = self.users.get(self.current_user, {}).get("achievements", {})
+        if ach_id in achs and not achs[ach_id].get("claimed", False):
+            if mode == "add":
+                achs[ach_id]["current"] = min(achs[ach_id]["target"], achs[ach_id]["current"] + value)
+            elif mode == "max":
+                achs[ach_id]["current"] = min(achs[ach_id]["target"], max(achs[ach_id]["current"], value))
             self.sync_data()
 
     def maybe_trigger_surprise(self, parent_screen):

@@ -183,6 +183,7 @@ class AddWordScreen(ctk.CTkFrame):
         if added_count > 0:
             DataManager.save_levels(self.controller.levels)
             self.controller.track_quest("q_deck", added_count)
+            self.controller.track_achievement("ach_deck", added_count, mode="add")
             AudioEngine.play_sound("win")
             self.bulk_status.configure(text=f"✅ Başarılı! Toplam {added_count} yeni kelime destene eklendi.", text_color="#4ade80")
             self.bulk_textbox.delete("1.0", "end")
@@ -203,6 +204,7 @@ class AddWordScreen(ctk.CTkFrame):
         self.controller.levels["0"]["words"].append({"en": en_w, "tr": tr_w, "learned": False})
         DataManager.save_levels(self.controller.levels)
         self.controller.track_quest("q_deck", 1)
+        self.controller.track_achievement("ach_deck", 1, mode="add")
 
         self.en_entry.delete(0, 'end')
         self.tr_entry.delete(0, 'end')

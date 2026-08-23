@@ -206,9 +206,12 @@ class GameScreen(ctk.CTkFrame):
             AudioEngine.play_sound("combo" if self.controller.combo_count >= 3 else "correct")
 
             self.controller.track_quest("q_correct", 1)
+            self.controller.track_achievement("ach_combo", self.controller.combo_count, mode="max")
+
             if self.controller.is_rush_mode:
                 self.controller.track_quest("q_rush", 1)
                 self.controller.rush_score += 10 * self.controller.combo_count
+                self.controller.track_achievement("ach_rush", self.controller.rush_score, mode="max")
                 if hasattr(self, 'rush_lbl') and self.rush_lbl.winfo_exists():
                     self.rush_lbl.configure(text=f"⏱️ {self.controller.rush_time_left}s  |  Skor: {self.controller.rush_score}")
             else:

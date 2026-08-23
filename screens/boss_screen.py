@@ -1,7 +1,6 @@
 # screens/boss_screen.py
 import customtkinter as ctk
 import random
-import math
 from audio_engine import AudioEngine
 from data_manager import DataManager
 from game_logic import GameLogic
@@ -155,7 +154,7 @@ class BossBattleScreen(ctk.CTkFrame):
         cx, cy = 270, 110
         b_id = self.controller.boss_id
 
-        if b_id == "1":  # Goblin
+        if b_id == "1":
             self.canvas.create_oval(cx-45, cy-40, cx+45, cy+40, fill="#10b981", outline="#047857", width=3)
             self.canvas.create_polygon(cx-40, cy-30, cx-60, cy-70, cx-25, cy-40, fill="#10b981", outline="#047857")
             self.canvas.create_polygon(cx+40, cy-30, cx+60, cy-70, cx+25, cy-40, fill="#10b981", outline="#047857")
@@ -163,21 +162,21 @@ class BossBattleScreen(ctk.CTkFrame):
             self.canvas.create_oval(cx+5, cy-15, cx+20, cy, fill="#ef4444")
             self.canvas.create_arc(cx-20, cy+5, cx+20, cy+25, start=0, extent=180, fill="#0f172a")
 
-        elif b_id == "2":  # Golem
+        elif b_id == "2":
             self.canvas.create_rectangle(cx-55, cy-50, cx+55, cy+50, fill="#64748b", outline="#334155", width=4)
             self.canvas.create_rectangle(cx-65, cy-30, cx-55, cy+30, fill="#475569")
             self.canvas.create_rectangle(cx+55, cy-30, cx+65, cy+30, fill="#475569")
             self.canvas.create_rectangle(cx-30, cy-20, cx-10, cy-5, fill="#38bdf8")
             self.canvas.create_rectangle(cx+10, cy-20, cx+30, cy-5, fill="#38bdf8")
 
-        elif b_id == "3":  # Drake
+        elif b_id == "3":
             self.canvas.create_polygon(cx-70, cy+20, cx, cy-60, cx+70, cy+20, fill="#ea580c", outline="#9a3412", width=3)
             self.canvas.create_polygon(cx-35, cy, cx-90, cy-40, cx-50, cy-10, fill="#f97316")
             self.canvas.create_polygon(cx+35, cy, cx+90, cy-40, cx+50, cy-10, fill="#f97316")
             self.canvas.create_oval(cx-25, cy-20, cx-10, cy-5, fill="#facc15")
             self.canvas.create_oval(cx+10, cy-20, cx+25, cy-5, fill="#facc15")
 
-        else:  # Quantum Dragon
+        else:
             self.canvas.create_oval(cx-60, cy-50, cx+60, cy+50, fill="#6b21a8", outline="#c084fc", width=4)
             self.canvas.create_polygon(cx-40, cy-45, cx-80, cy-80, cx-20, cy-50, fill="#9333ea", outline="#c084fc")
             self.canvas.create_polygon(cx+40, cy-45, cx+80, cy-80, cx+20, cy-50, fill="#9333ea", outline="#c084fc")
@@ -233,6 +232,7 @@ class BossBattleScreen(ctk.CTkFrame):
             if self.controller.boss_current_hp <= 0:
                 AudioEngine.play_sound("monster_dead")
                 self.controller.track_quest("q_boss", 1)
+                self.controller.track_achievement("ach_boss", 1, mode="add")
                 self.controller.coins += self.controller.boss_reward
                 self.controller.sync_data()
                 self.status_lbl.configure(text=f"🎉 TEBRİKLER! Boss Yok Edildi! (+{self.controller.boss_reward} Coin)", text_color="#facc15")

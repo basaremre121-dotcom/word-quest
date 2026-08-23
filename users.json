@@ -2,10 +2,10 @@
   "emrebasar": {
     "password": "1234",
     "unlocked_level": 3,
-    "coins": 2678,
+    "coins": 2828,
     "lives": 3,
     "last_regen_time": 1787422923.0027156,
-    "last_login_date": "2026-08-22",
+    "last_login_date": "2026-08-23",
     "last_wheel_spin_date": "2026-08-11",
     "consumables": {
       "p_fifty": 1,
@@ -20,7 +20,7 @@
     ],
     "active_title": "Language Legend",
     "active_avatar": "🐉 Dragon Master",
-    "last_quest_date": "2026-08-22",
+    "last_quest_date": "2026-08-23",
     "daily_quests": {
       "q_correct": {
         "title": "Kelime Avcısı",
@@ -53,6 +53,53 @@
         "current": 0,
         "reward": 35,
         "claimed": false
+      }
+    },
+    "achievements": {
+      "ach_combo": {
+        "title": "Combo Ustası",
+        "desc": "Tek seferde x5 combo serisi yakala",
+        "target": 5,
+        "current": 0,
+        "reward": 50,
+        "icon": "🔥",
+        "claimed": false
+      },
+      "ach_boss": {
+        "title": "Zindan Fatihi",
+        "desc": "Toplam 3 Boss mağlup et",
+        "target": 3,
+        "current": 0,
+        "reward": 100,
+        "icon": "⚔️",
+        "claimed": false
+      },
+      "ach_deck": {
+        "title": "Sözlük Kurdu",
+        "desc": "Kendi destene toplam 10 kelime ekle",
+        "target": 10,
+        "current": 0,
+        "reward": 75,
+        "icon": "📚",
+        "claimed": false
+      },
+      "ach_rush": {
+        "title": "Hız Canavarı",
+        "desc": "Rush modunda 100+ skora ulaş",
+        "target": 100,
+        "current": 0,
+        "reward": 80,
+        "icon": "⚡",
+        "claimed": false
+      },
+      "ach_rich": {
+        "title": "Hazine Avcısı",
+        "desc": "Cüzdanında 500 Coin biriktir",
+        "target": 500,
+        "current": 500,
+        "reward": 100,
+        "icon": "🪙",
+        "claimed": true
       }
     }
   }
