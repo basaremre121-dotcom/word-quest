@@ -9,56 +9,92 @@ class MapScreen(ctk.CTkFrame):
         self.controller.update_energy_system()
         self.controller.init_achievements()
 
-        # Zenginlik Başarımını Kontrol Et
+        # Zenginlik başarımı kontrolü
         self.controller.track_achievement("ach_rich", self.controller.coins, mode="max")
 
         user_data = self.controller.users.get(self.controller.current_user, {})
         avatar = user_data.get("active_avatar", "🧙‍♂️ Wizard")
         title = user_data.get("active_title", "Novice Learner")
 
-        top_frame = ctk.CTkFrame(self, fg_color="#0f172a", corner_radius=18, border_width=1, border_color="#1e293b")
-        top_frame.pack(fill="x", padx=20, pady=10)
+        # ==========================================
+        # 1. ÜST BİLGİ KARTI (PROFİL - CAN - COIN)
+        # ==========================================
+        header_card = ctk.CTkFrame(self, fg_color="#0f172a", corner_radius=16, border_width=1, border_color="#1e293b")
+        header_card.pack(fill="x", padx=20, pady=(12, 6))
 
-        user_lbl = ctk.CTkLabel(top_frame, text=f"{avatar} {self.controller.current_user}\n[{title}]", font=("Arial", 13, "bold"), text_color="#38bdf8")
-        user_lbl.pack(side="left", padx=15, pady=10)
+        # Profil Alanı (Sol)
+        profile_box = ctk.CTkFrame(header_card, fg_color="transparent")
+        profile_box.pack(side="left", padx=15, pady=8)
 
-        self.map_lives_lbl = ctk.CTkLabel(top_frame, text=f"{'❤️ ' * self.controller.lives}\n({self.controller.get_time_until_next_life()})", font=("Arial", 12, "bold"), text_color="#ef4444")
-        self.map_lives_lbl.pack(side="left", padx=10)
+        user_lbl = ctk.CTkLabel(profile_box, text=f"{avatar} {self.controller.current_user}", font=("Arial", 14, "bold"), text_color="#38bdf8")
+        user_lbl.pack(anchor="w")
+
+        title_lbl = ctk.CTkLabel(profile_box, text=f"🏅 {title}", font=("Arial", 11, "bold"), text_color="#94a3b8")
+        title_lbl.pack(anchor="w")
+
+        # Can & Bakiye Rozetleri (Sağ)
+        stats_box = ctk.CTkFrame(header_card, fg_color="transparent")
+        stats_box.pack(side="right", padx=15, pady=8)
+
+        self.map_lives_lbl = ctk.CTkLabel(
+            stats_box,
+            text=f"{'❤️ ' * self.controller.lives} ({self.controller.get_time_until_next_life()})",
+            font=("Arial", 12, "bold"),
+            text_color="#ef4444"
+        )
+        self.map_lives_lbl.pack(anchor="e")
         self.controller.active_map_lives_lbl = self.map_lives_lbl
 
-        coin_lbl = ctk.CTkLabel(top_frame, text=f"🪙 {self.controller.coins}\nCoins", font=("Arial", 14, "bold"), text_color="#facc15")
-        coin_lbl.pack(side="right", padx=15, pady=10)
+        coin_badge = ctk.CTkLabel(stats_box, text=f"🪙 {self.controller.coins} Coin", font=("Arial", 14, "bold"), text_color="#facc15")
+        coin_badge.pack(anchor="e")
 
-        nav_frame = ctk.CTkFrame(self, fg_color="transparent")
-        nav_frame.pack(pady=2)
+        # ==========================================
+        # 2. DÜZENLİ EYLEM & ETKİNLİK MENÜSÜ (2x4 GRID)
+        # ==========================================
+        hub_frame = ctk.CTkFrame(self, fg_color="#1e293b", corner_radius=16)
+        hub_frame.pack(fill="x", padx=20, pady=6)
 
-        add_btn = ctk.CTkButton(nav_frame, text="➕ Ekle", font=("Arial", 10, "bold"), fg_color="#10b981", hover_color="#059669", width=54, height=34, corner_radius=17, command=lambda: controller.show_screen("AddWordScreen"))
-        add_btn.grid(row=0, column=0, padx=2)
+        nav_buttons = [
+            # 1. Satır: Savaş & Meydan Okuma
+            {"text": "👹 Boss Arenası", "color": "#dc2626", "hover": "#b91c1c", "cmd": lambda: controller.show_screen("BossSelectScreen"), "row": 0, "col": 0},
+            {"text": "⚡ 60s Rush", "color": "#ef4444", "hover": "#dc2626", "cmd": self.start_rush_mode, "row": 0, "col": 1},
+            {"text": "📜 Günlük Görev", "color": "#eab308", "hover": "#ca8a04", "cmd": lambda: controller.show_screen("QuestScreen"), "row": 0, "col": 2},
+            {"text": "🏆 Başarımlar", "color": "#f59e0b", "hover": "#d97706", "cmd": lambda: controller.show_screen("AchievementScreen"), "row": 0, "col": 3},
+            
+            # 2. Satır: Yönetim & Mağaza
+            {"text": "📚 Kelime Destem", "color": "#0284c7", "hover": "#0369a1", "cmd": lambda: controller.show_screen("MyDeckScreen"), "row": 1, "col": 0},
+            {"text": "➕ Kelime Ekle", "color": "#10b981", "hover": "#059669", "cmd": lambda: controller.show_screen("AddWordScreen"), "row": 1, "col": 1},
+            {"text": "🛍️ Market", "color": "#06b6d4", "hover": "#0891b2", "cmd": lambda: controller.show_screen("ShopScreen"), "row": 1, "col": 2},
+            {"text": "🎡 Şans Çarkı", "color": "#8b5cf6", "hover": "#7c3aed", "cmd": lambda: controller.show_screen("WheelScreen"), "row": 1, "col": 3}
+        ]
 
-        my_deck_btn = ctk.CTkButton(nav_frame, text="📚 Deste", font=("Arial", 10, "bold"), fg_color="#0284c7", hover_color="#0369a1", width=58, height=34, corner_radius=17, command=lambda: controller.show_screen("MyDeckScreen"))
-        my_deck_btn.grid(row=0, column=1, padx=2)
+        for b in nav_buttons:
+            btn = ctk.CTkButton(
+                hub_frame,
+                text=b["text"],
+                font=("Arial", 12, "bold"),
+                fg_color=b["color"],
+                hover_color=b["hover"],
+                width=140,
+                height=38,
+                corner_radius=12,
+                command=b["cmd"]
+            )
+            btn.grid(row=b["row"], column=b["col"], padx=5, pady=6, sticky="nsew")
 
-        quest_btn = ctk.CTkButton(nav_frame, text="📜 Görev", font=("Arial", 10, "bold"), fg_color="#eab308", hover_color="#ca8a04", width=58, height=34, corner_radius=17, command=lambda: controller.show_screen("QuestScreen"))
-        quest_btn.grid(row=0, column=2, padx=2)
+        for col in range(4):
+            hub_frame.grid_columnconfigure(col, weight=1)
 
-        ach_btn = ctk.CTkButton(nav_frame, text="🏆 Rozet", font=("Arial", 10, "bold"), fg_color="#f59e0b", hover_color="#d97706", width=58, height=34, corner_radius=17, command=lambda: controller.show_screen("AchievementScreen"))
-        ach_btn.grid(row=0, column=3, padx=2)
+        # ==========================================
+        # 3. SEVİYE HARİTASI (SCROLLABLE MAP)
+        # ==========================================
+        map_title = ctk.CTkLabel(self, text="🗺️ MACERA HARİTASI", font=("Arial", 13, "bold"), text_color="#64748b")
+        map_title.pack(pady=(4, 2))
 
-        rush_btn = ctk.CTkButton(nav_frame, text="⚡ Rush", font=("Arial", 10, "bold"), fg_color="#ef4444", hover_color="#dc2626", width=54, height=34, corner_radius=17, command=self.start_rush_mode)
-        rush_btn.grid(row=0, column=4, padx=2)
+        map_frame = ctk.CTkScrollableFrame(self, width=600, height=470, fg_color="#1e293b", corner_radius=18)
+        map_frame.pack(pady=4)
 
-        boss_btn = ctk.CTkButton(nav_frame, text="👹 Arena", font=("Arial", 10, "bold"), fg_color="#dc2626", hover_color="#b91c1c", width=58, height=34, corner_radius=17, command=lambda: controller.show_screen("BossSelectScreen"))
-        boss_btn.grid(row=0, column=5, padx=2)
-
-        wheel_btn = ctk.CTkButton(nav_frame, text="🎡 Çark", font=("Arial", 10, "bold"), fg_color="#8b5cf6", hover_color="#7c3aed", width=52, height=34, corner_radius=17, command=lambda: controller.show_screen("WheelScreen"))
-        wheel_btn.grid(row=0, column=6, padx=2)
-
-        shop_btn = ctk.CTkButton(nav_frame, text="🛍️ Market", font=("Arial", 10, "bold"), fg_color="#06b6d4", hover_color="#0891b2", width=60, height=34, corner_radius=17, command=lambda: controller.show_screen("ShopScreen"))
-        shop_btn.grid(row=0, column=7, padx=2)
-
-        map_frame = ctk.CTkScrollableFrame(self, width=600, height=530, fg_color="#1e293b", corner_radius=20)
-        map_frame.pack(pady=8)
-
+        # Özel Seviyeler (Level 0 & 99)
         special_keys = ["0", "99"]
         for sp_key in special_keys:
             if sp_key in self.controller.levels:
@@ -67,12 +103,18 @@ class MapScreen(ctk.CTkFrame):
                 btn_color = "#10b981" if sp_key == "0" else "#f59e0b"
 
                 bubble_btn = ctk.CTkButton(
-                    map_frame, text=f"{lvl_name} ({word_cnt} Kelime)", font=("Arial", 14, "bold"),
-                    width=440, height=58, corner_radius=29, fg_color=btn_color,
+                    map_frame,
+                    text=f"{lvl_name} ({word_cnt} Kelime)",
+                    font=("Arial", 14, "bold"),
+                    width=460,
+                    height=52,
+                    corner_radius=26,
+                    fg_color=btn_color,
                     command=lambda k=sp_key: self.start_level(k)
                 )
-                bubble_btn.pack(pady=6)
+                bubble_btn.pack(pady=5)
 
+        # Standart Seviyeler (1 - 10)
         for lvl_num in range(1, 11):
             lvl_key = str(lvl_num)
             if lvl_key not in self.controller.levels:
@@ -85,25 +127,43 @@ class MapScreen(ctk.CTkFrame):
 
             if is_completed:
                 btn_color = "#10b981"
-                btn_text = f"✅ Level {lvl_num} (Tamamlandı)\n{lvl_name}"
+                btn_text = f"✅ Level {lvl_num} (Tamamlandı) ➔ {lvl_name}"
             elif is_current:
                 btn_color = "#a855f7" if lvl_num == 10 else "#0284c7"
-                btn_text = f"🔴 Level {lvl_num}\n{lvl_name}"
+                btn_text = f"🔴 Level {lvl_num} (Şu Anki) ➔ {lvl_name}"
             else:
                 btn_color = "#334155"
-                btn_text = f"🔒 Level {lvl_num}\n(Kilitli)"
+                btn_text = f"🔒 Level {lvl_num} (Kilitli)"
 
             bubble_btn = ctk.CTkButton(
-                map_frame, text=btn_text, font=("Arial", 15, "bold"),
-                width=440, height=62, corner_radius=30,
-                fg_color=btn_color, hover_color="#059669" if is_completed else ("#0369a1" if is_unlocked else "#334155"),
+                map_frame,
+                text=btn_text,
+                font=("Arial", 14, "bold"),
+                width=460,
+                height=56,
+                corner_radius=28,
+                fg_color=btn_color,
+                hover_color="#059669" if is_completed else ("#0369a1" if is_unlocked else "#334155"),
                 state="normal" if is_unlocked else "disabled",
                 command=lambda k=lvl_key: self.start_level(k)
             )
-            bubble_btn.pack(pady=8)
+            bubble_btn.pack(pady=6)
 
-        logout_btn = ctk.CTkButton(self, text="🚪 Çıkış Yap", font=("Arial", 12), fg_color="#64748b", hover_color="#475569", width=100, corner_radius=15, command=lambda: controller.show_screen("LoginScreen"))
-        logout_btn.pack(pady=5)
+        # ==========================================
+        # 4. ALT ÇIKIŞ BARI
+        # ==========================================
+        logout_btn = ctk.CTkButton(
+            self,
+            text="🚪 Çıkış Yap",
+            font=("Arial", 12, "bold"),
+            fg_color="#334155",
+            hover_color="#475569",
+            width=120,
+            height=32,
+            corner_radius=16,
+            command=lambda: controller.show_screen("LoginScreen")
+        )
+        logout_btn.pack(pady=(6, 10))
 
     def start_level(self, level_key):
         if self.controller.lives <= 0:
