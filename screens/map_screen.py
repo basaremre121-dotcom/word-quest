@@ -1,5 +1,6 @@
 # screens/map_screen.py
 import customtkinter as ctk
+import random
 
 
 class MapScreen(ctk.CTkFrame):
@@ -9,20 +10,16 @@ class MapScreen(ctk.CTkFrame):
         self.controller.update_energy_system()
         self.controller.init_achievements()
 
-        # Zenginlik başarımı kontrolü
         self.controller.track_achievement("ach_rich", self.controller.coins, mode="max")
 
         user_data = self.controller.users.get(self.controller.current_user, {})
         avatar = user_data.get("active_avatar", "🧙‍♂️ Wizard")
         title = user_data.get("active_title", "Novice Learner")
 
-        # ==========================================
-        # 1. ÜST BİLGİ KARTI (PROFİL - CAN - COIN)
-        # ==========================================
+        # Üst Bilgi Kartı
         header_card = ctk.CTkFrame(self, fg_color="#0f172a", corner_radius=16, border_width=1, border_color="#1e293b")
         header_card.pack(fill="x", padx=20, pady=(12, 6))
 
-        # Profil Alanı (Sol)
         profile_box = ctk.CTkFrame(header_card, fg_color="transparent")
         profile_box.pack(side="left", padx=15, pady=8)
 
@@ -32,7 +29,6 @@ class MapScreen(ctk.CTkFrame):
         title_lbl = ctk.CTkLabel(profile_box, text=f"🏅 {title}", font=("Arial", 11, "bold"), text_color="#94a3b8")
         title_lbl.pack(anchor="w")
 
-        # Can & Bakiye Rozetleri (Sağ)
         stats_box = ctk.CTkFrame(header_card, fg_color="transparent")
         stats_box.pack(side="right", padx=15, pady=8)
 
@@ -48,20 +44,15 @@ class MapScreen(ctk.CTkFrame):
         coin_badge = ctk.CTkLabel(stats_box, text=f"🪙 {self.controller.coins} Coin", font=("Arial", 14, "bold"), text_color="#facc15")
         coin_badge.pack(anchor="e")
 
-        # ==========================================
-        # 2. DÜZENLİ EYLEM & ETKİNLİK MENÜSÜ (2x4 GRID)
-        # ==========================================
+        # Navigasyon Menüsü
         hub_frame = ctk.CTkFrame(self, fg_color="#1e293b", corner_radius=16)
         hub_frame.pack(fill="x", padx=20, pady=6)
 
         nav_buttons = [
-            # 1. Satır: Savaş & Meydan Okuma
             {"text": "👹 Boss Arenası", "color": "#dc2626", "hover": "#b91c1c", "cmd": lambda: controller.show_screen("BossSelectScreen"), "row": 0, "col": 0},
             {"text": "⚡ 60s Rush", "color": "#ef4444", "hover": "#dc2626", "cmd": self.start_rush_mode, "row": 0, "col": 1},
             {"text": "📜 Günlük Görev", "color": "#eab308", "hover": "#ca8a04", "cmd": lambda: controller.show_screen("QuestScreen"), "row": 0, "col": 2},
             {"text": "🏆 Başarımlar", "color": "#f59e0b", "hover": "#d97706", "cmd": lambda: controller.show_screen("AchievementScreen"), "row": 0, "col": 3},
-            
-            # 2. Satır: Yönetim & Mağaza
             {"text": "📚 Kelime Destem", "color": "#0284c7", "hover": "#0369a1", "cmd": lambda: controller.show_screen("MyDeckScreen"), "row": 1, "col": 0},
             {"text": "➕ Kelime Ekle", "color": "#10b981", "hover": "#059669", "cmd": lambda: controller.show_screen("AddWordScreen"), "row": 1, "col": 1},
             {"text": "🛍️ Market", "color": "#06b6d4", "hover": "#0891b2", "cmd": lambda: controller.show_screen("ShopScreen"), "row": 1, "col": 2},
@@ -85,16 +76,13 @@ class MapScreen(ctk.CTkFrame):
         for col in range(4):
             hub_frame.grid_columnconfigure(col, weight=1)
 
-        # ==========================================
-        # 3. SEVİYE HARİTASI (SCROLLABLE MAP)
-        # ==========================================
+        # Harita Bölümü
         map_title = ctk.CTkLabel(self, text="🗺️ MACERA HARİTASI", font=("Arial", 13, "bold"), text_color="#64748b")
         map_title.pack(pady=(4, 2))
 
         map_frame = ctk.CTkScrollableFrame(self, width=600, height=470, fg_color="#1e293b", corner_radius=18)
         map_frame.pack(pady=4)
 
-        # Özel Seviyeler (Level 0 & 99)
         special_keys = ["0", "99"]
         for sp_key in special_keys:
             if sp_key in self.controller.levels:
@@ -114,7 +102,6 @@ class MapScreen(ctk.CTkFrame):
                 )
                 bubble_btn.pack(pady=5)
 
-        # Standart Seviyeler (1 - 10)
         for lvl_num in range(1, 11):
             lvl_key = str(lvl_num)
             if lvl_key not in self.controller.levels:
@@ -149,9 +136,6 @@ class MapScreen(ctk.CTkFrame):
             )
             bubble_btn.pack(pady=6)
 
-        # ==========================================
-        # 4. ALT ÇIKIŞ BARI
-        # ==========================================
         logout_btn = ctk.CTkButton(
             self,
             text="🚪 Çıkış Yap",
@@ -168,6 +152,16 @@ class MapScreen(ctk.CTkFrame):
     def start_level(self, level_key):
         if self.controller.lives <= 0:
             return
+
+        lvl_data = self.controller.levels.get(str(level_key), {"words": []})
+        words = list(lvl_data.get("words", []))
+        if not words:
+            return
+
+        # Kelimeleri her girişte rastgele karıştır
+        random.shuffle(words)
+        self.controller.active_level_words = words
+
         self.controller.current_level = level_key
         self.controller.word_index = 0
         self.controller.combo_count = 0
@@ -188,6 +182,7 @@ class MapScreen(ctk.CTkFrame):
         if not pool:
             pool = [{"en": "code", "tr": "kod"}, {"en": "data", "tr": "veri"}, {"en": "game", "tr": "oyun"}]
 
+        random.shuffle(pool)
         self.controller.is_rush_mode = True
         self.controller.custom_deck_mode = False
         self.controller.rush_time_left = 60
